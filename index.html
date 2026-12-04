@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>osaka 11/21-27</title>
+<style>
+/* =========================================================
+    css
+   ========================================================= */
+:root {
+  --bg: #F7F6F3;
+  --card: #FFFFFF;
+  --text: #1E2330;
+  --muted: #6B7280;
+  --faint: #A1A6AE;
+  --line: #ECEAE5;
+  --soft: #F4F2ED;
+  --ink: #22324A;
+  --brand: #C8442F;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171B;
+    --card: #1E2127;
+    --text: #ECEDEF;
+    --muted: #A3A8B1;
+    --faint: #6E747E;
+    --line: #2C3038;
+    --soft: #262A31;
+    --ink: #C9D6EA;
+    --brand: #E2694F;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  padding: 0 16px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 640px; margin: 0 auto; }
+
+
+header { padding: 40px 2px 24px; }
+header .eyebrow {
+  font-size: .72rem; font-weight: 700; letter-spacing: .18em;
+  color: var(--brand); text-transform: uppercase;
+}
+header h1 { font-size: 2rem; line-height: 1.2; letter-spacing: .02em; color: var(--ink); margin: 6px 0 6px; }
+header p { font-size: .9rem; color: var(--muted); }
+
+
+.label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .74rem; font-weight: 700; letter-spacing: .14em;
+  color: var(--muted); text-transform: uppercase;
+  margin: 30px 2px 10px;
+}
+.label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+
+.ctrl + .ctrl { margin-top: 16px; }
+.ctrl-name { font-size: .78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.seg {
+  display: flex; padding: 3px; gap: 3px;
+  background: var(--soft); border-radius: 10px;
+}
+.seg button {
+  flex: 1; font: inherit; font-size: .88rem; font-weight: 600;
+  padding: 8px 4px; border: 0; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--muted);
+}
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.flight-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.flight-info div { background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+.flight-info small { display: block; font-size: .72rem; color: var(--muted); }
+.flight-info b { font-size: 1.02rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+
+.map svg { width: 100%; height: auto; display: block; }
+.map .route { transition: opacity .2s; }
+.map.focus .route { opacity: .1; }
+.map.focus .route.on { opacity: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.legend button {
+  font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--card); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px;
+}
+.legend button i { width: 9px; height: 9px; border-radius: 50%; background: var(--day); }
+.legend button[aria-pressed="true"] { border-color: var(--day); color: var(--text); }
+
+
+.day { padding: 0; overflow: hidden; }
+.day-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--day) 10%, var(--card));
+  border-bottom: 1px solid var(--line);
+}
+.day-no {
+  flex: 0 0 auto; width: 54px; height: 54px; border-radius: 12px;
+  background: var(--day); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.day-no small { font-size: .6rem; font-weight: 700; letter-spacing: .14em; opacity: .85; }
+.day-no b { font-size: 1.5rem; margin-top: 3px; }
+.day-date { font-size: .78rem; font-weight: 700; letter-spacing: .06em; color: var(--day); }
+.day-head h2 { font-size: 1.08rem; color: var(--text); margin-top: 1px; }
+.day-note {
+  margin: 14px 18px 0; padding: 8px 12px;
+  font-size: .8rem; color: var(--muted);
+  background: var(--soft); border-radius: 8px;
+}
+
+
+.tl { list-style: none; padding: 16px 18px 18px; }
+.row { display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; }
+.row .t { text-align: right; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.row .t b { display: block; font-size: .86rem; color: var(--text); }
+.row .t span { display: block; font-size: .72rem; color: var(--faint); }
+.row .c {
+  position: relative;
+  padding: 0 0 18px 18px;
+  border-left: 2px solid var(--line);
+}
+.row:last-child .c { padding-bottom: 0; border-left-color: transparent; }
+.row .c::before {
+  content: ''; position: absolute; left: -7px; top: 4px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--card); border: 3px solid var(--day);
+}
+.row.opt .c::before { border-style: dashed; border-width: 2px; }
+.row .title { font-size: .97rem; font-weight: 650; line-height: 1.4; }
+.row .desc { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
+
+.row.move .c::before { width: 8px; height: 8px; left: -5px; top: 7px; border: 0; background: var(--faint); }
+.move-box {
+  background: var(--soft); border-radius: 10px;
+  padding: 9px 12px;
+}
+.move-box .title { font-size: .88rem; font-weight: 600; }
+.mode-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: .76rem; color: var(--muted); margin-top: 2px;
+}
+
+
+.row.meal .title { font-weight: 600; color: var(--muted); }
+.pill {
+  display: inline-block; font-size: .68rem; font-weight: 700;
+  padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px;
+}
+.pill.tbd { background: var(--soft); color: var(--faint); border: 1px solid var(--line); }
+.pill.opt { color: var(--muted); border: 1px dashed var(--faint); }
+
+
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  text-decoration: none; font-size: .75rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 7px;
+  color: var(--ink); background: var(--card);
+  border: 1px solid var(--line);
+}
+.btn:hover { border-color: var(--ink); }
+.btn.ref { color: var(--brand); }
+.btn.ref:hover { border-color: var(--brand); }
+.btn.park { color: var(--muted); }
+.move-box .btn { background: var(--card); }
+
+
+.todo-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.todo-top b { font-size: .9rem; color: var(--ink); }
+.todo-top span { font-size: .8rem; color: var(--muted); }
+.progress { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+.progress i { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.todo-row { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.todo-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.todo-row .box {
+  flex: 0 0 18px; height: 18px; margin-top: 2px;
+  border: 1.5px solid var(--faint); border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 800; color: #fff;
+}
+.todo-row.done .box { background: var(--brand); border-color: var(--brand); }
+.todo-row.done span:last-child { color: var(--faint); text-decoration: line-through; }
+
+footer { text-align: center; font-size: .75rem; color: var(--faint); margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<script>
+
+
+const TRIP = {
+  title: '跟著蔡阿嘎遊東京in大阪',
+  subtitle: '2027.11.21 (SUN) – 11.27 (SAT)｜',
+  start: '2027-11-21',
+  base: 'なんば駅',         
+};
+
+const FLIGHTS = {
+  JX: { name: '星宇', out: { dep: '09:20', arr: '12:50' }, back: { dep: '12:20', arr: '14:40' } },
+  CI: { name: '華航', out: { dep: '09:45', arr: '13:20' }, back: { dep: '19:00', arr: '21:25' } },
+  BR: { name: '長榮', out: { dep: '08:20', arr: '11:55' }, back: { dep: '18:10', arr: '20:25' } },
+};
+const DEFAULT_FLIGHT = 'BR';
+const DEFAULT_MODE = 'train';  
+
+/* x, y  0–100 ；label：r  / l  / t  / b ） */
+const PLACES = {
+  kix:      { name: '關西機場',     x: 13, y: 92, label: 'r' },
+  namba:    { name: '難波（住宿）', x: 36, y: 66, label: 'b' },
+  umeda:    { name: '梅田',         x: 34, y: 50, label: 'l' },
+  osakajo:  { name: '大阪城',       x: 47, y: 56, label: 'r' },
+  tennoji:  { name: '天王寺',       x: 44, y: 74, label: 'r' },
+  usj:      { name: '環球影城',     x: 12, y: 60, label: 't' },
+  arashi:   { name: '嵐山',         x: 22, y: 12, label: 'r' },
+  fushimi:  { name: '伏見稻荷',     x: 54, y: 27, label: 'r' },
+  higashi:  { name: '清水寺・祇園', x: 58, y: 13, label: 'r' },
+  nara:     { name: '奈良',         x: 82, y: 60, label: 'b' },
+};
+
+const DAYS = [
+  /* ---------------- Day 1 ---------------- */
+  {
+    color: '#C0634B',
+    route: ['kix', 'namba'],
+    title: 'TPE ➔ KIX ➔ 難波',
+    items: [
+      { time: '{outDep} – {outArr}', title: 'TPE ✈️ KIX 關西機場', links: [map('關西機場', '関西国際空港')] },
+
+
+
+      { mode: 'train', time: '{outArr+1:00} – {outArr+2:00}', move: { from: '関西空港駅', to: TRIP.base, train: '南海電鐵 約 40–50 min' } },
+      { mode: 'train', time: '{outArr+2:00} – {outArr+2:30}', title: 'Check in：', desc: '住宿未定' },
+
+
+      { mode: 'car', time: '{outArr+1:00} – {outArr+1:45}', title: '租車手續・取車', desc: '確認 ETC 卡、導航、油種（レギュラー）', links: [map('臨空城租車店', 'りんくうタウン レンタカー')] },
+      { mode: 'car', time: '{outArr+1:45} – {outArr+2:45}', move: { from: '関西国際空港', to: TRIP.base, car: '阪神高速 約 50 min' } },
+      { mode: 'car', time: '{outArr+2:45} – {outArr+3:15}', title: 'Check in：難波', desc: '住宿未定，確認飯店停車場' },
+
+      { time: '{outArr+3:15} – 18:00', title: '心齋橋筋商店街', links: [map('心齋橋筋', '心斎橋筋商店街')] },
+      { time: '18:00 – 19:30', title: '晚餐', meal: true },
+      { time: '19:30 – 21:00', title: '道頓堀',  },
+    ],
+  },
+
+  /* ---------------- Day 2 ---------------- */
+  {
+    color: '#B8892E',
+    route: ['namba', 'usj'],
+    title: '環球影城 USJ',
+    items: [
+      { time: '07:30 – 08:15', move: { from: TRIP.base, to: 'ユニバーサルシティ駅', carTo: 'ユニバーサル・スタジオ・ジャパン 駐車場', train: 'JR 西九條轉夢咲線 約 30 min', car: '阪神高速 約 25 min' } },
+      { time: '08:30 – 20:00', title: '日本環球影城 USJ', desc: '任天堂世界需要整理券，或含任天堂的EXP；官方 App', links: [map('USJ', 'ユニバーサル・スタジオ・ジャパン'), ref('官方網站', 'https://www.usj.co.jp/web/zh/tw'), park('USJ 停車場', 'ユニバーサル・スタジオ・ジャパン 駐車場')] },
+      { time: '12:00 – 13:00', title: '午餐', meal: true },
+      { time: '20:00 – 21:00', title: '晚餐', meal: true },
+      { time: '21:00 – 21:45', move: { from: 'ユニバーサルシティ駅', to: TRIP.base, train: 'JR 約 30 min', car: '約 25 min' } },
+    ],
+  },
+
+
+  {
+    color: '#4E8A66',
+    route: ['namba', 'osakajo', 'umeda'],
+    title: '大阪市區',
+    note: '💡 11/23 勤労感謝の日（國定假日)',
+    items: [
+      { time: '09:00 – 09:30', move: { from: TRIP.base, to: '大阪城公園駅', carTo: '大阪城公園 駐車場', train: '地下鐵 約 20 min', car: '約 20 min' } },
+      { time: '09:30 – 12:00', title: '大阪城公園・西之丸庭園', desc: '秋季紅葉、銀杏', links: [map('大阪城天守閣', '大阪城天守閣'), map('西之丸庭園', '大阪城西の丸庭園'), ref('官方網站', 'https://www.osakacastle.net/'), park('大阪城公園停車場', '大阪城公園 駐車場')] },
+      { time: '12:00 – 13:00', title: '午餐', meal: true },
+      { time: '13:30 – 15:00', title: '中之島・大阪市中央公會堂', links: [map('中央公會堂', '大阪市中央公会堂'), map('中之島公園', '中之島公園'), park('附近停車場', '中之島 コインパーキング')] },
+      { time: '15:30 – 17:30', title: '梅田逛街', desc: 'Grand Front／LUCUA／阪急百貨', links: [map('Grand Front', 'グランフロント大阪'), map('LUCUA', 'ルクア大阪'), park('梅田停車場', '梅田 駐車場')] },
+      { time: '17:30 – 18:30', title: '梅田藍天大廈 空中庭園', desc: '需購票', links: [map('空中庭園', '梅田スカイビル 空中庭園展望台')] },
+      { time: '19:00 – 20:30', title: '晚餐', meal: true },
+    ],
+  },
+
+  /* ---------------- Day 4 ---------------- */
+  {
+    color: '#466F9A',
+    route: ['namba', 'fushimi', 'higashi'],
+    title: '京都東山',
+    items: [
+      { time: '07:30 – 08:30', move: { from: TRIP.base, to: '伏見稲荷駅', carTo: '伏見稲荷大社 駐車場', train: '御堂筋線到淀屋橋 ➔ 京阪本線 約 1 hr', car: '名神高速 約 1 hr' } },
+      { time: '08:30 – 10:30', title: '伏見稻荷大社 千本鳥居',  links: [map('伏見稻荷大社', '伏見稲荷大社'), park('伏見稻荷停車場', '伏見稲荷大社 駐車場')] },
+      { time: '10:45 – 11:15', move: { from: '伏見稲荷大社', to: '清水寺', carTo: '清水寺 駐車場', train: '京阪到清水五條', car: '約 20 min' } },
+      { time: '11:15 – 12:30', title: '清水寺',  links: [map('清水寺', '清水寺'), ref('官方網站', 'https://www.kiyomizudera.or.jp/'), park('清水寺停車場', '清水寺 駐車場')] },
+      { time: '12:30 – 13:30', title: '午餐', meal: true },
+      { time: '13:30 – 15:30', title: '二年坂・三年坂 ➔ 八坂神社 ➔ 花見小路',  links: [map('二年坂', '二年坂'), map('八坂神社', '八坂神社'), map('花見小路', '花見小路通')] },
+      { time: '16:00 – 18:00', title: '永觀堂 or 錦市場', desc: '擇一；', opt: true, links: [map('永觀堂', '永観堂 禅林寺'), map('錦市場', '錦市場')] },
+      { time: '18:30 – 19:30', title: '晚餐', meal: true },
+      { time: '19:30 – 20:30', move: { from: '祇園四条駅', to: TRIP.base, train: '京阪 祇園四條 ➔ 淀屋橋 ➔ 御堂筋線', car: '名神高速 約 1 hr' } },
+    ],
+  },
+
+  /* ---------------- Day 5 ---------------- */
+  {
+    color: '#7A659C',
+    route: ['namba', 'umeda', 'arashi'],
+    title: '京都嵐山',
+    items: [
+      { time: '07:30 – 08:45', move: { from: TRIP.base, to: '阪急嵐山駅', carTo: '嵐山 駐車場', train: '御堂筋線到梅田 ➔ 阪急京都線（桂轉嵐山線） 約 1 hr 15 min', car: '名神高速 約 1 hr 15 min' } },
+      { time: '08:45 – 09:45', title: '竹林小徑',  links: [map('竹林小徑', '竹林の小径 嵐山'), park('嵐山停車場', '嵐山 駐車場')] },
+      { time: '09:45 – 11:00', title: '天龍寺・曹源池庭園', links: [map('天龍寺', '天龍寺'), ref('官方網站', 'https://www.tenryuji.com/')] },
+      { time: '11:00 – 12:00', title: '常寂光寺', desc: '嵐山紅葉名所', links: [map('常寂光寺', '常寂光寺')] },
+      { time: '12:00 – 13:00', title: '午餐', meal: true },
+      { time: '13:30 – 14:30', title: '嵯峨野觀光小火車', desc: 'トロッコ嵯峨 ➔ 龜岡 單程約 25 min，回程搭 JR 回嵯峨嵐山', links: [map('トロッコ嵯峨駅', 'トロッコ嵯峨駅'), ref('官方網站', 'https://www.sagano-kanko.co.jp/')] },
+      { time: '15:00 – 16:30', title: '渡月橋・嵐山商店街', links: [map('渡月橋', '渡月橋')] },
+      { time: '17:00 – 18:15', move: { from: '阪急嵐山駅', to: TRIP.base, train: '阪急 約 1 hr 15 min', car: '名神高速 約 1 hr 15 min' } },
+      { time: '19:00 – 20:30', title: '晚餐', meal: true },
+    ],
+  },
+
+  /* ---------------- Day 6 ---------------- */
+  {
+    color: '#3F8A86',
+    route: ['namba', 'nara', 'tennoji'],
+    title: '奈良 ➔ 天王寺',
+    items: [
+      { time: '08:30 – 09:15', move: { from: '大阪難波駅', to: '近鉄奈良駅', carTo: '奈良公園 駐車場', train: '近鐵 約 40 min', car: '阪神高速＋第二阪奈 約 50 min' } },
+      { time: '09:30 – 11:00', title: '奈良公園',  links: [map('奈良公園', '奈良公園'), park('奈良公園停車場', '奈良公園 駐車場')] },
+      { time: '11:00 – 12:30', title: '東大寺 大佛殿', links: [map('東大寺', '東大寺 大仏殿'), ref('官方網站', 'https://www.todaiji.or.jp/')] },
+      { time: '12:30 – 13:30', title: '午餐', meal: true },
+      { time: '13:30 – 14:30', title: '春日大社', opt: true, links: [map('春日大社', '春日大社')] },
+      { time: '15:00 – 16:00', move: { from: '近鉄奈良駅', to: '天王寺駅', carTo: 'あべのハルカス 駐車場', train: '近鐵到鶴橋 ➔ JR 環狀線 約 50 min', car: '約 50 min' } },
+      { time: '16:30 – 18:30', title: '阿倍野 ',  links: [map('HARUKAS 300', 'あべのハルカス 展望台'), ref('官方網站', 'https://www.abenoharukas-300.jp/'), park('HARUKAS 停車場', 'あべのハルカス 駐車場')] },
+      { time: '18:30 – 19:00', title: '通天閣', links: [map('通天閣', '通天閣'), map('新世界', '新世界 大阪')] },
+      { time: '19:00 – 20:30', title: '晚餐', meal: true },
+      { time: '21:00 – 22:00', title: '唐吉訶德',  links: [map('道頓堀唐吉訶德', 'ドン・キホーテ 道頓堀店')] },
+    ],
+  },
+
+  /* ---------------- Day 7 ---------------- */
+  {
+    color: '#7D6B58',
+    route: ['namba', 'kix'],
+    title: '難波 ➔ KIX ➔ 帕拉迪島',
+    items: [
+      /* jx */
+      { only: ['JX'], time: '07:00 – 08:00', title: '早餐・Check out' },
+      { only: ['JX'], mode: 'train', time: '{backDep-3:30} – {backDep-2:30}', move: { from: TRIP.base, to: '関西空港駅', train: '南海 rapi:t 約 40 min' } },
+      { only: ['JX'], mode: 'car', time: '{backDep-4:00} – {backDep-3:00}', move: { from: TRIP.base, to: 'りんくうタウン レンタカー', car: '阪神高速 約 50 min' } },
+      { only: ['JX'], mode: 'car', time: '{backDep-3:00} – {backDep-2:30}', title: '加油・還車', desc: '還車前加滿油' },
+      { only: ['JX'], time: '{backDep-2:30} – {backDep}', title: '報到・退稅・伴手禮', desc: '準備 VJW QR Code' },
+
+      /* br ,ci */
+      { only: ['CI', 'BR'], time: '08:30 – 09:30', title: '早餐・Check out',  },
+      { only: ['CI', 'BR'], time: '09:30 – 11:00', title: '黑門市場', links: [map('黑門市場', '黒門市場')] },
+      { only: ['CI', 'BR'], time: '11:00 – {backDep-5:30}', title: '難波・心齋橋', links: [map('難波 Parks', 'なんばパークス')] },
+      { only: ['CI', 'BR'], time: '{backDep-5:30} – {backDep-4:30}', title: '午餐', meal: true },
+
+      { only: ['CI', 'BR'], mode: 'train', time: '{backDep-4:00} – {backDep-3:00}', move: { from: TRIP.base, to: '関西空港駅', train: '南海 rapi:t 約 40 min' } },
+      { only: ['CI', 'BR'], mode: 'train', time: '{backDep-3:00} – {backDep}', title: '報到・退稅・伴手禮', desc: '準備 VJW QR Code' },
+      { only: ['CI', 'BR'], mode: 'car', time: '{backDep-4:00} – {backDep-3:00}', move: { from: TRIP.base, to: 'りんくうタウン レンタカー', car: '阪神高速 約 50 min' } },
+      { only: ['CI', 'BR'], mode: 'car', time: '{backDep-3:00} – {backDep-2:30}', title: '加油・還車', desc: '還車前加滿油' },
+      { only: ['CI', 'BR'], mode: 'car', time: '{backDep-2:30} – {backDep}', title: '報到・退稅・伴手禮', desc: '準備 VJW QR Code' },
+
+      { time: '{backDep} – {backArr}', title: 'KIX ✈️ TPE' },
+    ],
+  },
+];
+
+/* LIST ; T or F */
+const TODO = [
+  { done: false, text: '航班（星宇／華航／長榮' },
+  { done: false, text: '交通方式（電車／自駕）' },
+  { done: false, text: '飯店（難波／心齋橋一帶' },
+  { done: false, text: '（自駕）租車、國際駕照日文譯本、飯店停車場' },
+  { done: false, text: '環球影城門票＋快速通關(任天堂整理券）' },
+  { done: false, text: '嵯峨野觀光小火車 預約' },
+  { done: false, text: 'Esim、旅平險+不便險'},
+  { done: false, text: 'Visit Japan Web' },
+  { done: true, text: '潤滑液(男性肛交用)' },
+  { done: true, text: '我是台灣人(台灣是台灣人的台灣) 徽章' },
+  { done: true, text: '島嶼天光CD' },
+];
+
+
+/* =========================================================
+   UI FUNC
+   ========================================================= */
+function map(label, q)  { return { t: 'map',  label, url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q || label) }; }
+function park(label, q) { return { t: 'park', label, url: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q || label) }; }
+function ref(label, url) { return { t: 'ref', label, url }; }
+function video(url) { return { t: 'video', label: 'Video', url }; }
+function navUrl(from, to, mode) {
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(from)}&destination=${encodeURIComponent(to)}&travelmode=${mode === 'car' ? 'driving' : 'transit'}`;
+}
+
+const ICON = { map: '📍', park: '🅿️', ref: '🔗', video: '▶️', nav: '🧭' };
+const MODES = { train: '🚃 電車', car: '🚗 自駕' };
+const WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function addTime(hhmm, off) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const sign = off[0] === '-' ? -1 : 1;
+  const [oh, om] = off.slice(1).split(':').map(Number);
+  const t = ((h * 60 + m + sign * (oh * 60 + om)) % 1440 + 1440) % 1440;
+  return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function fillTime(str, f) {
+  const v = { outDep: f.out.dep, outArr: f.out.arr, backDep: f.back.dep, backArr: f.back.arr };
+  return str.replace(/\{(outDep|outArr|backDep|backArr)([+-]\d{1,2}:\d{2})?\}/g, (_, k, off) => off ? addTime(v[k], off) : v[k]);
+}
+function dateLabel(i) {
+  const d = new Date(TRIP.start + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + i);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${WEEK[d.getUTCDay()]}`;
+}
+
+const qs = new URLSearchParams(location.search);
+let flightKey = qs.get('flight') || store.get('osaka-flight') || DEFAULT_FLIGHT;
+if (!FLIGHTS[flightKey]) flightKey = DEFAULT_FLIGHT;
+let mode = qs.get('mode') || store.get('osaka-mode') || DEFAULT_MODE;
+if (!MODES[mode]) mode = DEFAULT_MODE;
+let focusDay = null;
+
+function renderLinks(links) {
+  const shown = (links || []).filter(l => l.t !== 'park' || mode === 'car');
+  if (!shown.length) return '';
+  return `<div class="links">${shown.map(l =>
+    `<a class="btn ${l.t === 'ref' || l.t === 'video' ? 'ref' : ''} ${l.t === 'park' ? 'park' : ''}" href="${esc(l.url)}" target="_blank" rel="noopener">${ICON[l.t]} ${esc(l.label)}</a>`
+  ).join('')}</div>`;
+}
+
+function renderItem(it, f) {
+  const [start, end] = fillTime(it.time, f).split(/\s*–\s*/);
+  const timeCol = `<div class="t"><b>${esc(start)}</b>${end ? `<span>${esc(end)}</span>` : ''}</div>`;
+
+  if (it.move) {
+    const m = it.move;
+    const text = mode === 'car' ? m.car : m.train;
+    const to = mode === 'car' && m.carTo ? m.carTo : m.to;
+    const title = it.title || `${shortName(m.from)} ➔ ${shortName(m.to)}`;
+    return `<li class="row move">${timeCol}<div class="c"><div class="move-box">
+      <div class="title">${esc(title)}</div>
+      ${text ? `<div class="mode-tag">${MODES[mode]}・${esc(text)}</div>` : ''}
+      <div class="links"><a class="btn" href="${esc(navUrl(m.from, to, mode))}" target="_blank" rel="noopener">${ICON.nav} 導航</a></div>
+    </div></div></li>`;
+  }
+
+  const cls = ['row', it.meal ? 'meal' : '', it.opt ? 'opt' : ''].join(' ');
+  return `<li class="${cls}">${timeCol}<div class="c">
+    <div class="title">${it.meal ? '🍽️ ' : ''}${esc(it.title)}${it.meal ? '<span class="pill tbd">待定</span>' : ''}${it.opt ? '<span class="pill opt">可跳過</span>' : ''}</div>
+    ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ''}
+    ${renderLinks(it.links)}
+  </div></li>`;
+}
+
+
+const SHORT = {
+  'なんば駅': '難波', '大阪難波駅': '難波', '関西空港駅': '關西機場', '関西国際空港': '關西機場',
+  'りんくうタウン レンタカー': '機場租車店', 'ユニバーサルシティ駅': '環球影城', '大阪城公園駅': '大阪城',
+  '伏見稲荷駅': '伏見稻荷', '伏見稲荷大社': '伏見稻荷', '清水寺': '清水寺', '祇園四条駅': '祇園',
+  '阪急嵐山駅': '嵐山', '近鉄奈良駅': '奈良', '天王寺駅': '天王寺',
+};
+function shortName(s) { return SHORT[s] || s; }
+
+function renderDay(day, i) {
+  const f = FLIGHTS[flightKey];
+  const items = day.items.filter(it => (!it.only || it.only.includes(flightKey)) && (!it.mode || it.mode === mode));
+  return `
+  <section class="card day" style="--day:${day.color}">
+    <div class="day-head">
+      <div class="day-no"><small>DAY</small><b>${i + 1}</b></div>
+      <div><div class="day-date">${dateLabel(i)}</div><h2>${esc(day.title)}</h2></div>
+    </div>
+    ${day.note ? `<div class="day-note">${esc(day.note)}</div>` : ''}
+    <ol class="tl">${items.map(it => renderItem(it, f)).join('')}</ol>
+  </section>`;
+}
+
+function renderMap() {
+  const W = 420, H = 380, P = 30;
+  const pt = k => ({ x: P + PLACES[k].x / 100 * (W - 2 * P), y: P + PLACES[k].y / 100 * (H - 2 * P) });
+  const used = new Set(DAYS.flatMap(d => d.route));
+  let defs = '', paths = '';
+  DAYS.forEach((d, i) => {
+    defs += `<marker id="ar${i}" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="${d.color}"/></marker>`;
+    let seg = '';
+    for (let s = 0; s < d.route.length - 1; s++) {
+      const a = pt(d.route[s]), b = pt(d.route[s + 1]);
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      const bend = 0.14 + i * 0.03;
+      const cx = (a.x + b.x) / 2 - dy * bend, cy = (a.y + b.y) / 2 + dx * bend;
+      const ex = b.x - dx * 11 / len, ey = b.y - dy * 11 / len;
+      seg += `<path d="M${a.x},${a.y} Q${cx},${cy} ${ex},${ey}" fill="none" stroke="${d.color}" stroke-width="3.2" stroke-linecap="round" marker-end="url(#ar${i})"/>`;
+    }
+    paths += `<g class="route ${focusDay === i ? 'on' : ''}">${seg}</g>`;
+  });
+  let nodes = '';
+  used.forEach(k => {
+    const p = pt(k);
+    const pos = { r: [10, 5, 'start'], l: [-10, 5, 'end'], t: [0, -11, 'middle'], b: [0, 20, 'middle'] }[PLACES[k].label];
+    nodes += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="var(--brand)" stroke="var(--card)" stroke-width="2"/>
+      <text x="${p.x + pos[0]}" y="${p.y + pos[1]}" text-anchor="${pos[2]}" font-size="13" font-weight="700" fill="var(--text)" paint-order="stroke" stroke="var(--card)" stroke-width="5" stroke-linejoin="round">${esc(PLACES[k].name)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="路線圖">
+    <defs>${defs}</defs>
+    <text x="${W - 16}" y="28" text-anchor="end" font-size="14" font-weight="700" fill="var(--muted)">N ↑</text>
+    <text x="${P}" y="30" font-size="12" fill="var(--faint)">京都</text>
+    <text x="${P}" y="${H - 14}" font-size="12" fill="var(--faint)">大阪灣</text>
+    ${paths}${nodes}
+  </svg>`;
+}
+
+function render() {
+  const f = FLIGHTS[flightKey];
+  const doneCount = TODO.filter(t => t.done).length;
+
+  document.getElementById('app').innerHTML = `
+    <header>
+      <div class="eyebrow">台派之旅</div>
+      <h1>${esc(TRIP.title)}</h1>
+      <p>${esc(TRIP.subtitle)}</p>
+    </header>
+
+    <div class="label">Plan</div>
+    <div class="card">
+      <div class="ctrl">
+        <div class="ctrl-name">航班</div>
+        <div class="seg">
+          ${Object.entries(FLIGHTS).map(([k, v]) => `<button data-flight="${k}" aria-pressed="${k === flightKey}">${esc(v.name)}</button>`).join('')}
+        </div>
+        <div class="flight-info">
+          <div><small> 11/21 TPE ➔ KIX</small><b>${f.out.dep} – ${f.out.arr}</b></div>
+          <div><small> 11/27 KIX ➔ TPE</small><b>${f.back.dep} – ${f.back.arr}</b></div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">交通方式</div>
+        <div class="seg">
+          ${Object.entries(MODES).map(([k, v]) => `<button data-mode="${k}" aria-pressed="${k === mode}">${v}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="label">Route</div>
+    <div class="card map ${focusDay !== null ? 'focus' : ''}">
+      ${renderMap()}
+      <div class="legend">
+        ${DAYS.map((d, i) => `<button data-focus="${i}" style="--day:${d.color}" aria-pressed="${focusDay === i}"><i></i>D${i + 1}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="label">Itinerary</div>
+    ${DAYS.map(renderDay).join('')}
+
+    <div class="label">To do</div>
+    <div class="card">
+      <div class="todo-top"><b>List</b><span>${doneCount} / ${TODO.length} 完成</span></div>
+      <div class="progress"><i style="width:${doneCount / TODO.length * 100}%"></i></div>
+      ${TODO.map(t => `<div class="todo-row ${t.done ? 'done' : ''}"><span class="box">${t.done ? '✓' : ''}</span><span>${esc(t.text)}</span></div>`).join('')}
+    </div>
+
+    <footer>目前顯示：${esc(f.name)}・${MODES[mode]}</footer>
+  `;
+}
+
+document.addEventListener('click', e => {
+  const fb = e.target.closest('[data-flight]');
+  if (fb) { flightKey = fb.dataset.flight; store.set('osaka-flight', flightKey); render(); return; }
+  const mb = e.target.closest('[data-mode]');
+  if (mb) { mode = mb.dataset.mode; store.set('osaka-mode', mode); render(); return; }
+  const db = e.target.closest('[data-focus]');
+  if (db) { const i = +db.dataset.focus; focusDay = focusDay === i ? null : i; render(); }
+});
+
+render();
+</script>
+</body>
+</html>
